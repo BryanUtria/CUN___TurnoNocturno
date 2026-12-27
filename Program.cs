@@ -4,6 +4,7 @@
 // Tu trabajo en el curso es diagnosticarlo (ACA 1) y rescatarlo (ACA 2). No lo imites.
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Threading;
 
@@ -30,12 +31,26 @@ class Program
             try { record = int.Parse(File.ReadAllText("puntaje.txt")); } catch { record = 0; }
         }
 
+        var reloj = Stopwatch.StartNew();
+        double acumulador = 0;
+        const double pasoFijo = 0.05; // 50 ms por paso de lógica
+
         while (true)
         {
             if (!ProcesarEntrada()) return;
-            Actualizar();
+
+            double dt = reloj.Elapsed.TotalSeconds;
+            reloj.Restart();
+            acumulador += dt;
+
+            while (acumulador >= pasoFijo)
+            {
+                Actualizar();
+                acumulador -= pasoFijo;
+            }
+
             Dibujar();
-            Thread.Sleep(50);
+            Thread.Sleep(1);
         }
     }
 
